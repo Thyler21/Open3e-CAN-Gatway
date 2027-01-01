@@ -1,38 +1,19 @@
-# Open3E CAN Gateway für LoxBerry 4
+# Open3E CAN Gateway 0.3.0
 
-Dieses Paket installiert Open3E lokal auf LoxBerry, richtet eine Python-virtuelle Umgebung ein und betreibt Open3E als `open3e-loxberry.service`.
+## Update von 0.2.8
 
-## Voraussetzungen
+Einmalig open3e-loxberry-0.3.0.zip als Plugin-Update installieren. Anschließend in der Plugin-Verwaltung automatische Installation stabiler Updates wählen. Der Installer behält die vorhandene Open3E-Umgebung bei. Er ersetzt weder die Geräteerkennung noch die bestehende Konfigurationsdatei. Vor dem Update Konfiguration und Daten sichern.
 
-- LoxBerry 4 auf Raspberry Pi oder x86 mit `systemd`
-- ein vom Linux-Kernel unterstützter USB-CAN-Adapter (z. B. `gs_usb`), am Viessmann E3-CAN
-- lokaler Mosquitto-Broker oder erreichbarer MQTT-Broker
+## Datenpunkte
 
-## Erstinbetriebnahme
+Unter Gezielte DIDs ist pro Zeile eine Adresse möglich. Kommalisten bleiben gültig. Die Abfrage 0x680.680 wird nur benötigt, wenn das Gerät sie unterstützt. Die Einstellung Originale Rohdaten ist der Standard.
 
-1. ZIP im LoxBerry Plugin-Management installieren.
-2. Die Open3E-Seite öffnen, CAN und MQTT eintragen und speichern.
-3. `System erkennen` einmal ausführen. Das sichtbare Erkennungsprotokoll zeigt den Fortschritt; dabei entsteht `devices.json` im Plugin-Datenverzeichnis. Der Vorgang dauert oft 10–20 Minuten.
-4. Nach Ende der Erkennung die benötigten DIDs mit ECU-Adresse eintragen, beispielsweise `0x680.2214,0x680.2936`.
-5. Den Dienst mit `Speichern und starten` starten.
-6. In Loxone die MQTT-Topics über das LoxBerry MQTT Gateway verfügbar machen.
+## Optionaler Zählerdecoder
 
-Die DID-Liste erzeugt das Open3E-Argument `-r`; sie ist nicht die Datei `@args`. Für eine Mehr-ECU-Konfiguration verlangt Open3E die vollständige Adresse wie `0x680.2214`, nicht nur `2214`. Standard-DIDs für VX3/EMCUMASTER (`0x680`) sind rein lesend vorgegeben. Der Wert `0x680.2214.DischargeLimit` kann über `open3e/cmnd` geschrieben werden. Dabei ausschließlich das Subfeld schreiben, nie das unbekannte Restfeld von DID 2214 überschreiben.
+Nur für Anlagen mit dem geprüften 123-Byte-Layout mit Kennung 02. Die Zuordnung von Block 1 zum Netz muss an der jeweiligen Anlage überprüft werden. Nach Aktivierung und Dienstneustart wechselt das bisherige Rohdaten-Topic auf 680_EnergyMeter/Raw. Bestehende Empfänger umstellen. Unter Grid erscheinen PowerL1, PowerL2, PowerL3 und PowerTotal in W sowie EnergyImport und EnergyExport in kWh. Valid zeigt nur die formale Prüfung. Nur frische Daten mit Valid=1 verwenden. Bei abweichender Geräteerkennung kann das Originalformat bestehen bleiben. Die automatisch erzeugten Originaldateien bleiben erhalten. DID 3229 bleibt unverändert.
 
-## Updates
+## Betrieb und Entwicklung
 
-Ein normales Plugin-/Open3E-Update behält `open3e.conf` und `devices.json` bei. Deshalb ist keine neue Systemerkennung nötig. Sie ist erst nach Änderungen an Viessmann-Firmware, ECU-Struktur, CAN-Adapter/-Bus oder zur gezielten Aktualisierung der Datenpunktdefinitionen erforderlich. Die Konfiguration wird bei einer frischen Installation durch das Installationsskript erzeugt, nicht aus dem ZIP überschrieben.
+Bei bereits aktiver CAN-Schnittstelle mit passender Bitrate wird diese beim Start weiterverwendet. Bei abweichender Bitrate wird der Start abgebrochen, ohne den Bus abzuschalten. Der Neustart wurde noch nicht an realer Hardware getestet.
 
-Vor jedem manuellen erneuten Scan legt das Plugin eine zeitgestempelte Sicherung von `devices.json` im Plugin-Datenverzeichnis an. Der Scan kann die aktive `devices.json` neu erzeugen; ein normales Update dagegen überschreibt sie nicht.
-
-## Betrieb und Diagnose
-
-```bash
-systemctl status open3e-loxberry.service --no-pager
-journalctl -u open3e-loxberry.service -f
-ip -details link show can0
-```
-
-Der Dienst initialisiert das konfigurierte CAN-Interface beim Start mit der gewählten Bitrate. Nie eine zweite Open3E-Instanz parallel verwenden.
-
-Das Paket verwendet bewusst keine kontinuierliche Vollsuche (`-a`), weil sie auf produktiven Viessmann-CAN-Bussen zu UDS-Timeouts führen kann.
+Das versionierte ZIP enthält den Plugin-Quellcode. Im Entwicklungsverzeichnis plugin.cfg aktualisieren, python build.py ausführen, ZIP testen und das versionierte ZIP zusammen mit release.cfg bereitstellen. Bereits veröffentlichte ZIPs unverändert lassen. Keine gerätespezifischen Dateien, Passwörter oder echten Messdaten veröffentlichen.
