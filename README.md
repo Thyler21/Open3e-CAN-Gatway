@@ -1,8 +1,10 @@
-# Open3E CAN Gateway 0.3.0
+# Open3E CAN Gateway 0.3.1
 
-## Update von 0.2.8
+## Version 0.3.1
 
-Einmalig open3e-loxberry-0.3.0.zip als Plugin-Update installieren. AnschlieÃŸend in der Plugin-Verwaltung automatische Installation stabiler Updates wÃ¤hlen. Der Installer behÃ¤lt die vorhandene Open3E-Umgebung bei. Er ersetzt weder die GerÃ¤teerkennung noch die bestehende Konfigurationsdatei. Vor dem Update Konfiguration und Daten sichern.
+Vor dem Löschen der alten Pluginordner kopiert preupgrade.sh die Konfiguration, devices.json und die darin genannten Gerätebeschreibungen in den temporären Installationsordner. Bei fehlenden oder ungültigen Gerätedateien bricht die Aktualisierung vor dem Löschen ab. Nach dem Kopieren prüft postroot.sh die Dateien byteweise. Die Weboberfläche blockiert das Speichern bei unlesbarer Konfiguration.
+
+Vor dem Update die beiden Pluginordner config und data extern sichern. Die Prüfung ersetzt kein Backup bei Stromausfall oder Datenträgerfehlern. Für ein Upgrade muss die Geräteerkennung vollständig sein. Bereits verlorene Einstellungen zuerst aus einem Backup wiederherstellen. Eine fehlende Python-Umgebung wird neu installiert. Nach dem Update Dienststatus und MQTT prüfen.
 
 ## Datenpunkte
 

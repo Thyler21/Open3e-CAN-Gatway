@@ -11,7 +11,7 @@ if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
     raise ValueError(version)
 name = f"open3e-loxberry-{version}.zip"
 root = cfg["AUTOUPDATE"]["RELEASECFG"].rsplit("/", 1)[0]
-paths = ["plugin.cfg", "postroot.sh", "README.md", "apt/open3e",
+paths = ["plugin.cfg", "preupgrade.sh", "postroot.sh", "README.md", "apt/open3e",
          "webfrontend/htmlauth/index.php", "uninstall/postroot.sh",
          "bin/open3e-discover.sh", "bin/open3e-run.sh", "bin/grid680.py",
          "bin/prepare-can.sh", "icons/icon.svg"]
